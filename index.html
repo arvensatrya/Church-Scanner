@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Scanner Kehadiran Mandiri — CHURCH DIGITAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F4F7F5;
+      --bg-card: #FFFFFF;
+      --text-primary: #112A24;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --brand-deep: #0F3D37;
+      --brand-teal: #0F766E;
+      --brand-sage: #5F8D7B;
+      --brand-soft: #E6F4F1;
+      --border: #DCE5E1;
+      --ok-bg: #ECFDF5;
+      --ok-text: #065F46;
+      --ok-border: #A7F3D0;
+      --warn-bg: #FEF2F2;
+      --warn-text: #991B1B;
+      --warn-border: #FECACA;
+      --amber-bg: #FFFBEB;
+      --amber-text: #92400E;
+      --amber-border: #FDE68A;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(15, 61, 55, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #EAF3F0 0%, var(--bg-page) 45%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .brand-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand-deep), var(--brand-teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-badge svg { width: 26px; height: 26px; }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--brand-deep);
+      line-height: 1.2;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .pill-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-teal);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      body { padding: 10px; }
+      .card { padding: 14px; }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text-primary);
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--brand-teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .row-inline > *:first-child { flex: 1; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: opacity .15s ease, transform .1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-primary { background: var(--brand-teal); color: #fff; }
+    .btn-deep { background: var(--brand-deep); color: #fff; }
+    .btn-soft { background: var(--brand-soft); color: var(--brand-deep); }
+    .btn-outline { background: #fff; color: var(--text-primary); border: 1px solid var(--border); }
+    .btn-block { width: 100%; }
+    .hidden { display: none !important; }
+    .scanner-stage {
+      position: relative;
+      background: #0B1917;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border);
+    }
+    .scanner-stage video {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+    .scanner-placeholder {
+      color: #CBD5E1;
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .scan-frame {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border: 2px solid rgba(52, 211, 153, 0.85);
+      border-radius: 18px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+    .banner {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+    .banner-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .banner-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .banner-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .muted { font-size: 12px; color: var(--text-muted); }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+      background: #FAFCFB;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: #F8FBFA;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .stat-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+    }
+    .fast-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--brand-deep);
+      cursor: pointer;
+      margin: 0;
+    }
+    .fast-toggle input { width: auto; margin: 0; accent-color: var(--brand-teal); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="card">
+      <div class="brand-head">
+        <div class="brand-left">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v7M9 5h6M4 21V11l8-5 8 5v10M9 21v-5a3 3 0 0 1 6 0v5"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Scan Barcode Kehadiran</h1>
+            <div class="subtitle">CHURCH DIGITAL • GBI Dadap Raya &amp; GBI Salembaran</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="conn-pill" class="pill-status">Bebas Iframe Google</span>
+          <button type="button" id="btn-toggle-cfg" class="btn btn-outline" style="padding:7px 11px;font-size:12px;">Pengaturan API</button>
+        </div>
+      </div>
+
+      <!-- Konfigurasi Koneksi GAS Web App -->
+      <div id="cfg-panel" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <div class="form-group">
+          <label for="gas-api-url">URL Web App Google Apps Script (berakhiran /exec)</label>
+          <div class="row-inline">
+            <input type="url" id="gas-api-url" placeholder="https://script.google.com/macros/s/.../exec">
+            <button type="button" id="btn-save-api" class="btn btn-deep">Simpan &amp; Uji</button>
+          </div>
+          <div class="muted">
+            Pastikan Web App GAS di-deploy dengan akses <strong>Anyone / Siapa saja</strong>. URL tersimpan otomatis di browser HP ini.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Pilih Jadwal Pertemuan -->
+    <div class="card">
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="sc-cabang">Cabang Gereja</label>
+          <select id="sc-cabang">
+            <option value="BR-DDR">GBI Dadap Raya</option>
+            <option value="BR-SLB">GBI Salembaran</option>
+            <option value="ALL">Semua Cabang</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sc-jenis">Jenis Pertemuan</label>
+          <select id="sc-jenis">
+            <option value="ALL">Semua Pertemuan Aktif</option>
+            <option value="IBADAH_MINGGU">Ibadah Raya</option>
+            <option value="RUMAH_DOA">Rumah Doa</option>
+            <option value="DOA_PENGERJA">Doa Pengerja</option>
+            <option value="IBADAH_LAINNYA">Lain-lain</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="sc-jadwal">Pilih Jadwal Pertemuan Aktif</label>
+        <div class="row-inline">
+          <select id="sc-jadwal">
+            <option value="">Hubungkan URL Web App GAS terlebih dahulu...</option>
+          </select>
+          <button type="button" id="btn-reload-sched" class="btn btn-soft">Muat Ulang</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Area Kamera Live & Fallback -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <strong style="font-size:14px;">A. Kamera Live HP (Mode Cepat)</strong>
+          <div class="muted">Scan beruntun tanpa menunggu internet selesai (~1–2 orang/detik).</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-cam-start" class="btn btn-primary">Buka Kamera</button>
+          <button type="button" id="btn-cam-stop" class="btn btn-outline hidden">Tutup Kamera</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-chips">
+          <span class="stat-chip" style="color:#065F46;background:#ECFDF5;border-color:#A7F3D0;">Terkirim: <span id="stat-sent">0</span></span>
+          <span class="stat-chip" style="color:#0F766E;background:#E6F4F1;border-color:#99F6E4;">Antrean: <span id="stat-queue">0</span></span>
+          <span class="stat-chip" style="color:#991B1B;background:#FEF2F2;border-color:#FECACA;">Ganda/Gagal: <span id="stat-dup">0</span></span>
+        </div>
+        <label class="fast-toggle">
+          <input type="checkbox" id="fast-mode-toggle" checked>
+          <span>Mode Antrean Cepat</span>
+        </label>
+      </div>
+
+      <div class="scanner-stage">
+        <div id="cam-placeholder" class="scanner-placeholder">
+          Tekan <strong>Buka Kamera</strong> lalu arahkan QR Code Jemaat/Pengerja ke kotak bidik.<br>
+          Sistem otomatis menolak scan ganda pada pertemuan yang sama.
+        </div>
+        <video id="cam-video" class="hidden" playsinline muted></video>
+        <div id="cam-frame" class="scan-frame hidden"></div>
+        <canvas id="cam-canvas" class="hidden"></canvas>
+      </div>
+
+      <div id="scan-result" class="banner hidden" style="margin-top:12px;"></div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div>
+          <label style="display:block;margin-bottom:5px;">B. Foto Kamera HP (Alternatif)</label>
+          <label for="photo-file" class="btn btn-soft btn-block" style="cursor:pointer;">Ambil Foto QR</label>
+          <input type="file" id="photo-file" accept="image/*" capture="environment" class="hidden">
+        </div>
+        <form id="form-manual-token">
+          <div class="form-group" style="margin-bottom:6px;">
+            <label for="manual-token">C. Barcode Gun / Ketik Token</label>
+            <div class="row-inline">
+              <input type="text" id="manual-token" placeholder="QRM-... atau QRP-..." autocomplete="off">
+              <button type="submit" id="btn-manual-submit" class="btn btn-deep">Catat</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Riwayat Scan Sesi Ini -->
+    <div class="card">
+      <strong style="font-size:13px;">Riwayat Scan Pada Perangkat Ini (Sesi Aktif)</strong>
+      <div id="session-logs" class="log-list">
+        <div class="muted">Belum ada scan pada sesi ini.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script>
+    (function() {
+      // Opsional: isi DEFAULT_GAS_WEBAPP_URL dengan URL /exec Anda jika ingin link tanpa parameter ?api=
+      var DEFAULT_GAS_WEBAPP_URL = '';
+      var STORAGE_KEY = 'church_digital_gas_url';
+
+      var streamRef = null;
+      var rafId = null;
+      var camActive = false;
+      var syncBusy = false;
+      var cooldownMap = {};
+      var sessionSuccessMap = {};
+      var sessionPendingMap = {};
+      var pendingQueue = [];
+      var flushTimer = null;
+      var statSent = 0;
+      var statDup = 0;
+      var lastDecodeAt = 0;
+      var decodePassCount = 0;
+      var lockedJadwalId = '';
+      var sharedAudioCtx = null;
+
+      function el(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str === undefined || str === null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getQueryParam(name) {
+        try {
+          var q = new URLSearchParams(window.location.search);
+          return q.get(name) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function getGasUrl() {
+        var inp = el('gas-api-url') ? String(el('gas-api-url').value || '').trim() : '';
+        if (inp) return inp;
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY) || '';
+          if (saved) return saved;
+        } catch (e) {}
+        return DEFAULT_GAS_WEBAPP_URL;
+      }
+
+      function setGasUrl(url) {
+        var clean = String(url || '').trim();
+        if (el('gas-api-url')) el('gas-api-url').value = clean;
+        try {
+          if (clean) localStorage.setItem(STORAGE_KEY, clean);
+        } catch (e) {}
+        updateConnPill(clean);
+      }
+
+      function updateConnPill(url) {
+        var pill = el('conn-pill');
+        if (!pill) return;
+        if (url && /^https?:\/\/.+/i.test(url)) {
+          pill.textContent = 'Terhubung ke Database';
+          pill.style.background = '#ECFDF5';
+          pill.style.color = '#065F46';
+        } else {
+          pill.textContent = 'Atur URL GAS (/exec)';
+          pill.style.background = '#FFFBEB';
+          pill.style.color = '#92400E';
+        }
+      }
+
+      function showResult(kind, title, detail) {
+        var box = el('scan-result');
+        if (!box) return;
+        var cls = 'banner-ok';
+        if (kind === 'warn') cls = 'banner-warn';
+        else if (kind === 'amber') cls = 'banner-amber';
+        box.className = 'banner ' + cls;
+        box.innerHTML = '<strong>' + escapeHtml(title) + '</strong>' +
+          (detail ? '<div style="margin-top:4px;">' + escapeHtml(detail) + '</div>' : '');
+        box.classList.remove('hidden');
+      }
+
+      function prependSessionLog(statusOk, title, detail) {
+        var wrap = el('session-logs');
+        if (!wrap) return;
+        if (wrap.children.length === 1 && wrap.children[0].className === 'muted') {
+          wrap.innerHTML = '';
+        }
+        var item = document.createElement('div');
+        item.className = 'log-item';
+        var timeStr = new Date().toTimeString().substring(0, 8);
+        item.innerHTML = '<div><strong>' + escapeHtml(title) + '</strong><div class="muted">' + escapeHtml(detail) + '</div></div>' +
+          '<span style="font-weight:700;color:' + (statusOk ? '#065F46' : '#991B1B') + ';">' + escapeHtml(timeStr) + '</span>';
+        wrap.insertBefore(item, wrap.firstChild);
+        while (wrap.children.length > 20) {
+          wrap.removeChild(wrap.lastChild);
+        }
+      }
+
+      function playBeep(ok) {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+          var osc = sharedAudioCtx.createOscillator();
+          var gain = sharedAudioCtx.createGain();
+          osc.type = ok ? 'sine' : 'triangle';
+          osc.frequency.value = ok ? 980 : 300;
+          gain.gain.value = 0.09;
+          osc.connect(gain);
+          gain.connect(sharedAudioCtx.destination);
+          osc.start();
+          osc.stop(sharedAudioCtx.currentTime + (ok ? 0.09 : 0.22));
+        } catch (e) {}
+      }
+
+      function updateStatsUi() {
+        if (el('stat-sent')) el('stat-sent').textContent = String(statSent);
+        if (el('stat-queue')) el('stat-queue').textContent = String(pendingQueue.length + (syncBusy ? 1 : 0));
+        if (el('stat-dup')) el('stat-dup').textContent = String(statDup);
+      }
+
+      function parseJsonSafe(resp) {
+        return resp.text().then(function(txt) {
+          try {
+            return JSON.parse(txt);
+          } catch (e) {
+            throw new Error('Respon server bukan JSON. Pastikan Web App GAS di-deploy ulang dengan akses "Anyone / Siapa saja".');
+          }
+        });
+      }
+
+      function loadSchedules() {
+        var gasUrl = getGasUrl();
+        var sel = el('sc-jadwal');
+        if (!gasUrl || !/^https?:\/\/.+/i.test(gasUrl)) {
+          sel.innerHTML = '<option value="">Isi URL Web App GAS di menu Pengaturan API terlebih dahulu</option>';
+          el('cfg-panel').classList.remove('hidden');
+          return;
+        }
+        sel.innerHTML = '<option value="">Memuat jadwal pertemuan aktif...</option>';
+        var cab = el('sc-cabang').value || 'BR-DDR';
+        var jns = el('sc-jenis').value || 'ALL';
+        var endpoint = gasUrl + (gasUrl.indexOf('?') === -1 ? '?' : '&') +
+          'api=schedules&cabang=' + encodeURIComponent(cab) + '&jenis=' + encodeURIComponent(jns);
+
+        fetch(endpoint, { method: 'GET', redirect: 'follow' })
+          .then(parseJsonSafe)
+          .then(function(res) {
+            if (!res || !res.ok) {
+              sel.innerHTML = '<option value="">Gagal memuat jadwal</option>';
+              showResult('warn', 'Gagal Memuat Jadwal', (res && res.message) ? res.message : 'Periksa URL Web App GAS.');
+              return;
+            }
+            var list = res.data || [];
+            if (!list.length) {
+              sel.innerHTML = '<option value="">Belum ada jadwal aktif untuk filter ini</option>';
+              return;
+            }
+            var html = '';
+            var matchedLocked = false;
+            for (var i = 0; i < list.length; i++) {
+              var it = list[i];
+              var isSel = (lockedJadwalId && it.jadwalId === lockedJadwalId);
+              if (isSel) matchedLocked = true;
+              html += '<option value="' + escapeHtml(it.jadwalId) + '"' + (isSel ? ' selected' : '') + '>' +
+                escapeHtml(it.namaIbadah + ' • ' + it.tanggal + ' ' + it.jamMulai + ' (' + it.jenisPertemuan + ')') +
+                '</option>';
+            }
+            sel.innerHTML = html;
+          })
+          .then(null, function(err) {
+            sel.innerHTML = '<option value="">Koneksi gagal</option>';
+            showResult('warn', 'Koneksi Gagal', err.message || 'Tidak dapat menghubungi Web App GAS.');
+          });
+      }
+
+      function testAndSaveApi() {
+        var url = String(el('gas-api-url').value || '').trim();
+        if (!/^https?:\/\/.+/i.test(url)) {
+          showResult('warn', 'URL Tidak Valid', 'Masukkan URL lengkap berawalan https:// dan berakhiran /exec');
+          return;
+        }
+        setGasUrl(url);
+        var pingUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'api=ping';
+        showResult('amber', 'Menguji Koneksi...', 'Menghubungi Google Apps Script...');
+        fetch(pingUrl, { method: 'GET', redirect: 'follow' })
+          .then(parseJsonSafe)
+          .then(function(res) {
+            if (!res || !res.ok) {
+              showResult('warn', 'Koneksi Ditolak', (res && res.message) ? res.message : 'Respon API tidak valid.');
+              return;
+            }
+            el('cfg-panel').classList.add('hidden');
+            showResult('ok', 'Koneksi Berhasil', 'Terhubung ke ' + (res.data.app || 'CHURCH DIGITAL') + ' (' + (res.data.time || '') + ').');
+            loadSchedules();
+          })
+          .then(null, function(err) {
+            showResult('warn', 'Gagal Menghubungi Server', err.message);
+          });
+      }
+
+      function scheduleFlush(delayMs) {
+        if (flushTimer) clearTimeout(flushTimer);
+        flushTimer = setTimeout(flushBatchQueue, typeof delayMs === 'number' ? delayMs : 150);
+      }
+
+      function flushBatchQueue() {
+        flushTimer = null;
+        if (syncBusy || !pendingQueue.length) {
+          updateStatsUi();
+          return;
+        }
+        var gasUrl = getGasUrl();
+        if (!gasUrl || !/^https?:\/\/.+/i.test(gasUrl)) {
+          el('cfg-panel').classList.remove('hidden');
+          showResult('warn', 'URL Web App Belum Diatur', 'Isi URL Web App GAS (/exec) pada Pengaturan API.');
+          updateStatsUi();
+          return;
+        }
+
+        syncBusy = true;
+        var batch = pendingQueue.splice(0, 20);
+        updateStatsUi();
+
+        var cabVal = el('sc-cabang') ? (el('sc-cabang').value || '') : '';
+        fetch(gasUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'scan_batch',
+            cabangId: cabVal,
+            scans: batch
+          })
+        })
+          .then(parseJsonSafe)
+          .then(function(res) {
+            syncBusy = false;
+            if (!res || !res.ok || !res.data || !res.data.results) {
+              playBeep(false);
+              var errAll = (res && res.message) ? res.message : 'Gagal mengirim batch ke server.';
+              for (var k = 0; k < batch.length; k++) {
+                delete sessionPendingMap[batch[k].pairKey];
+              }
+              statDup += batch.length;
+              showResult('warn', errAll, batch.length + ' scan gagal dikirim.');
+              updateStatsUi();
+              if (pendingQueue.length) scheduleFlush(60);
+              return;
+            }
+
+            var list = res.data.results;
+            var lastOkMsg = '';
+            var lastOkDetail = '';
+            var lastWarnMsg = '';
+            var lastWarnTok = '';
+
+            for (var i = 0; i < list.length; i++) {
+              var itemRes = list[i];
+              var srcItem = batch[i] || {};
+              var pKey = srcItem.pairKey || (srcItem.jadwalId + '|' + srcItem.qrToken);
+              delete sessionPendingMap[pKey];
+
+              if (itemRes && itemRes.ok) {
+                statSent++;
+                sessionSuccessMap[pKey] = true;
+                var d = itemRes.data || {};
+                var roleType = d.subjectType || d.tipe || '-';
+                lastOkMsg = itemRes.message || 'Kehadiran Berhasil Dicatat!';
+                lastOkDetail = (d.nama || '-') + ' (' + roleType + ') • ' + (d.namaIbadah || '') + ' • ' + (d.waktuScan || '');
+                prependSessionLog(true, d.nama || srcItem.qrToken, (d.namaIbadah || '') + ' (' + roleType + ')');
+              } else {
+                statDup++;
+                if (itemRes && itemRes.errorCode === 'DUPLICATE_SCAN') {
+                  sessionSuccessMap[pKey] = true;
+                }
+                lastWarnMsg = (itemRes && itemRes.message) ? itemRes.message : 'Gagal mencatat kehadiran.';
+                lastWarnTok = itemRes && itemRes.qrToken ? itemRes.qrToken : srcItem.qrToken;
+                prependSessionLog(false, lastWarnMsg, lastWarnTok);
+              }
+            }
+
+            if (lastWarnMsg && !lastOkMsg) {
+              playBeep(false);
+              showResult('warn', lastWarnMsg, 'Token: ' + lastWarnTok);
+            } else if (lastOkMsg) {
+              showResult('ok', lastOkMsg, lastOkDetail + (lastWarnMsg ? (' • Info lain: ' + lastWarnMsg) : ''));
+            }
+            updateStatsUi();
+            if (pendingQueue.length) scheduleFlush(40);
+          })
+          .then(null, function(err) {
+            syncBusy = false;
+            playBeep(false);
+            for (var m = 0; m < batch.length; m++) {
+              delete sessionPendingMap[batch[m].pairKey];
+            }
+            statDup += batch.length;
+            showResult('warn', 'Kesalahan Jaringan', err.message || 'Gagal mengirim batch ke Google Sheets.');
+            updateStatsUi();
+            if (pendingQueue.length) scheduleFlush(150);
+          });
+      }
+
+      function submitScan(rawToken, metodeScan) {
+        var cleanToken = String(rawToken || '').trim().toUpperCase();
+        if (!cleanToken) {
+          showResult('warn', 'Token Kosong', 'Scan QR Code atau ketik token QRM-/QRP- terlebih dahulu.');
+          return;
+        }
+        var nowMs = new Date().getTime();
+        if (metodeScan === 'QR_LIVE' && cooldownMap[cleanToken] && nowMs < cooldownMap[cleanToken]) {
+          return;
+        }
+
+        var fastMode = !el('fast-mode-toggle') || el('fast-mode-toggle').checked;
+        if (!fastMode && syncBusy) return;
+
+        var gasUrl = getGasUrl();
+        if (!gasUrl || !/^https?:\/\/.+/i.test(gasUrl)) {
+          el('cfg-panel').classList.remove('hidden');
+          showResult('warn', 'URL Web App Belum Diatur', 'Isi URL Web App GAS (/exec) pada Pengaturan API.');
+          return;
+        }
+        var jadwalId = el('sc-jadwal') ? String(el('sc-jadwal').value || '') : '';
+        if (!jadwalId) {
+          showResult('warn', 'Jadwal Belum Dipilih', 'Pilih jadwal pertemuan aktif terlebih dahulu.');
+          return;
+        }
+
+        cooldownMap[cleanToken] = nowMs + 1800;
+        var pairKey = jadwalId + '|' + cleanToken;
+
+        // Cek instan lokal (<5ms): tolak cepat jika sudah tercatat di sesi perangkat ini
+        if (sessionSuccessMap[pairKey] || sessionPendingMap[pairKey]) {
+          statDup++;
+          playBeep(false);
+          showResult('warn', 'Anda telah melakukan absensi.', 'Token: ' + cleanToken + ' (Terdeteksi Cepat Lokal)');
+          updateStatsUi();
+          if (metodeScan === 'TOKEN_MANUAL' && el('manual-token')) {
+            el('manual-token').value = '';
+            el('manual-token').focus();
+          }
+          return;
+        }
+
+        sessionPendingMap[pairKey] = true;
+        playBeep(true);
+        pendingQueue.push({
+          pairKey: pairKey,
+          jadwalId: jadwalId,
+          qrToken: cleanToken,
+          metodeScan: metodeScan || 'QR_LIVE',
+          cabangId: el('sc-cabang').value || ''
+        });
+        updateStatsUi();
+
+        if (fastMode) {
+          showResult('amber', 'Scan Diterima (' + cleanToken + ')', 'Menyimpan di latar belakang... Silakan langsung scan orang berikutnya!');
+          if (metodeScan === 'TOKEN_MANUAL' && el('manual-token')) {
+            el('manual-token').value = '';
+            el('manual-token').focus();
+          }
+          scheduleFlush(pendingQueue.length >= 10 ? 10 : 140);
+        } else {
+          showResult('amber', 'Memproses (' + cleanToken + ')...', 'Menunggu konfirmasi Google Sheets...');
+          if (metodeScan === 'TOKEN_MANUAL' && el('manual-token')) {
+            el('manual-token').value = '';
+            el('manual-token').focus();
+          }
+          flushBatchQueue();
+        }
+      }
+
+      function stopCamera() {
+        camActive = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        if (streamRef) {
+          var tracks = streamRef.getTracks();
+          for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+          streamRef = null;
+        }
+        el('cam-video').classList.add('hidden');
+        el('cam-frame').classList.add('hidden');
+        el('cam-placeholder').classList.remove('hidden');
+        el('btn-cam-start').classList.remove('hidden');
+        el('btn-cam-stop').classList.add('hidden');
+      }
+
+      function openStream() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return Promise.reject(new Error('Browser ini tidak mendukung kamera WebRTC. Gunakan opsi Foto Kamera HP.'));
+        }
+        return navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        }).then(null, function() {
+          return navigator.mediaDevices.getUserMedia({ video: true });
+        });
+      }
+
+      function createBarcodeDetectorSafe() {
+        if (typeof BarcodeDetector === 'undefined') return null;
+        try {
+          return new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] });
+        } catch (e) {
+          try { return new BarcodeDetector(); } catch (e2) { return null; }
+        }
+      }
+
+      function startCamera() {
+        stopCamera();
+        camActive = true;
+        var video = el('cam-video');
+        var canvas = el('cam-canvas');
+        var barcodeDet = createBarcodeDetectorSafe();
+
+        openStream().then(function(stream) {
+          if (!camActive) {
+            var ts = stream.getTracks();
+            for (var i = 0; i < ts.length; i++) ts[i].stop();
+            return;
+          }
+          streamRef = stream;
+          try {
+            var vTrack = stream.getVideoTracks()[0];
+            if (vTrack && vTrack.applyConstraints) {
+              vTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).then(null, function() {});
+            }
+          } catch (e) {}
+
+          video.srcObject = stream;
+          el('cam-placeholder').classList.add('hidden');
+          video.classList.remove('hidden');
+          el('cam-frame').classList.remove('hidden');
+          el('btn-cam-start').classList.add('hidden');
+          el('btn-cam-stop').classList.remove('hidden');
+          video.play();
+
+          var ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
+          var detBusy = false;
+
+          function tick() {
+            if (!camActive || !streamRef) return;
+            var now = new Date().getTime();
+            var fastMode = !el('fast-mode-toggle') || el('fast-mode-toggle').checked;
+            if ((fastMode || !syncBusy) && video.readyState === video.HAVE_ENOUGH_DATA && (now - lastDecodeAt >= 80)) {
+              lastDecodeAt = now;
+              decodePassCount++;
+              var vw = video.videoWidth;
+              var vh = video.videoHeight;
+              if (vw > 0 && vh > 0) {
+                var useFullFrame = (decodePassCount % 4 === 0);
+                var sx = 0, sy = 0, sw = vw, sh = vh;
+                if (!useFullFrame) {
+                  var cropSide = Math.round(Math.min(vw, vh) * 0.72);
+                  sx = Math.round((vw - cropSide) / 2);
+                  sy = Math.round((vh - cropSide) / 2);
+                  sw = cropSide;
+                  sh = cropSide;
+                }
+                var maxDim = 420;
+                var scale = Math.min(1, maxDim / Math.max(sw, sh));
+                var cw = Math.max(160, Math.round(sw * scale));
+                var ch = Math.max(160, Math.round(sh * scale));
+                if (canvas.width !== cw || canvas.height !== ch) {
+                  canvas.width = cw;
+                  canvas.height = ch;
+                }
+                ctx.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+
+                if (barcodeDet && !detBusy) {
+                  detBusy = true;
+                  barcodeDet.detect(canvas).then(function(codes) {
+                    detBusy = false;
+                    if (codes && codes.length && codes[0].rawValue) {
+                      submitScan(codes[0].rawValue, 'QR_LIVE');
+                    }
+                  }).then(null, function() { detBusy = false; });
+                }
+                if (typeof jsQR !== 'undefined') {
+                  var imgData = ctx.getImageData(0, 0, cw, ch);
+                  var code = jsQR(imgData.data, cw, ch, { inversionAttempts: 'dontInvert' });
+                  if (code && code.data) {
+                    submitScan(code.data, 'QR_LIVE');
+                  }
+                }
+              }
+            }
+            rafId = requestAnimationFrame(tick);
+          }
+          rafId = requestAnimationFrame(tick);
+        }).then(null, function(err) {
+          stopCamera();
+          showResult('warn', 'Kamera Tidak Dapat Dibuka', (err && err.message) ? err.message : 'Periksa izin kamera browser HP Anda.');
+        });
+      }
+
+      function decodePhotoFile(file) {
+        if (!file) return;
+        if (typeof jsQR === 'undefined') {
+          showResult('warn', 'Pembaca QR Belum Siap', 'Pastikan koneksi internet aktif lalu muat ulang halaman.');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var img = new Image();
+          img.onload = function() {
+            var sizes = [1024, 640];
+            var found = null;
+            for (var s = 0; s < sizes.length; s++) {
+              var w = img.width;
+              var h = img.height;
+              if (w > sizes[s] || h > sizes[s]) {
+                var sc = sizes[s] / Math.max(w, h);
+                w = Math.round(w * sc);
+                h = Math.round(h * sc);
+              }
+              var cv = document.createElement('canvas');
+              cv.width = w;
+              cv.height = h;
+              var cx = cv.getContext('2d');
+              cx.drawImage(img, 0, 0, w, h);
+              var idata = cx.getImageData(0, 0, w, h);
+              found = jsQR(idata.data, idata.width, idata.height);
+              if (found && found.data) break;
+            }
+            if (found && found.data) {
+              submitScan(found.data, 'QR_FOTO');
+            } else {
+              showResult('warn', 'QR Tidak Terbaca', 'Dekatkan kamera ke QR Code dan pastikan cahaya cukup.');
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function init() {
+        var qApi = getQueryParam('api');
+        var qCab = getQueryParam('cabang');
+        var qJns = getQueryParam('jenis');
+        var qJadwal = getQueryParam('jadwal');
+        if (qJadwal) lockedJadwalId = qJadwal;
+        if (qCab && el('sc-cabang')) el('sc-cabang').value = qCab;
+        if (qJns && el('sc-jenis')) el('sc-jenis').value = qJns;
+
+        if (qApi) {
+          setGasUrl(qApi);
+        } else {
+          setGasUrl(getGasUrl());
+        }
+
+        el('btn-toggle-cfg').addEventListener('click', function() {
+          el('cfg-panel').classList.toggle('hidden');
+        });
+        el('btn-save-api').addEventListener('click', testAndSaveApi);
+        el('btn-reload-sched').addEventListener('click', loadSchedules);
+        el('sc-cabang').addEventListener('change', function() { lockedJadwalId = ''; loadSchedules(); });
+        el('sc-jenis').addEventListener('change', function() { lockedJadwalId = ''; loadSchedules(); });
+        el('btn-cam-start').addEventListener('click', startCamera);
+        el('btn-cam-stop').addEventListener('click', stopCamera);
+        el('photo-file').addEventListener('change', function() {
+          if (this.files && this.files[0]) decodePhotoFile(this.files[0]);
+        });
+        el('form-manual-token').addEventListener('submit', function(ev) {
+          ev.preventDefault();
+          submitScan(el('manual-token').value, 'TOKEN_MANUAL');
+        });
+
+        loadSchedules();
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
